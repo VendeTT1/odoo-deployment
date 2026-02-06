@@ -1,0 +1,41 @@
+services:
+  client3-db:
+    image: postgres:15
+    container_name: client3_db
+    environment:
+      - POSTGRES_DB=client3_db_postgres
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=odoo
+    networks:
+      - odoo-net-client3
+    volumes:
+      - client3_db_data:/var/lib/postgresql/data
+
+  client3-app:
+    image: odoo:18
+    container_name: client3_app
+    depends_on:
+      - client3-db
+    environment:
+      - HOST=client3-db
+      - USER=odoo
+      - PASSWORD=odoo
+    ports:
+      - "8068:8069"
+    networks:
+      - odoo-net-client3
+    volumes:
+      - client3_odoo_data:/var/lib/odoo
+      - ./odoo.conf:/etc/odoo/odoo.conf
+
+networks:
+  odoo-net-client3:
+    driver: bridge
+
+volumes:
+  client3_db_data:
+  client3_odoo_data:
+
+secrets:
+  postgresql_password:
+    file: odoo_pg_pass
