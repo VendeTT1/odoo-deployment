@@ -4,6 +4,7 @@
 #* docker compose -f <file_name> run --rm <service_name> odoo -c /etc/odoo/odoo.conf -d client3_db -i base,[module1,module2,....]  --without-demo=all --stop-after-init
 #* docker compose -f <file_name> restart <service_name>
 
+
 #&  python <odoo_provision>.py -> set db,user,password in auth.py
 #* python <auth.py>
 #* python 01_company.py

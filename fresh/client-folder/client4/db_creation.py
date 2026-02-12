@@ -3,8 +3,9 @@ import xmlrpc.client
 # ==================================================
 # CONFIG (CHANGE ONLY THIS)
 # ==================================================
-URL = "http://localhost:8071"      # port of the NEW container
-DB = "client5_db"
+# Use the actual subdomain you set in your Windows Hosts file
+URL = "http://client4.experts-itn.com"       # port of the NEW container
+DB = "client4_db"
 
 # DEFAULT ADMIN (only used ONCE)
 OLD_ADMIN_LOGIN = "admin"
@@ -14,7 +15,7 @@ NEW_ADMIN_LOGIN = "owner@platform.local"
 NEW_ADMIN_PASSWORD = "STRONG_OWNER_PASSWORD"
 
 # CLIENT INFO
-COMPANY_NAME = "Client Company"
+COMPANY_NAME = "Client Company 4"
 COMPANY_PHONE = "+212600000000"
 COMPANY_DOMAIN = "https://client.example.com"
 
@@ -25,7 +26,8 @@ CLIENT_PASSWORD = "client_password"
 # AUTHENTICATION
 # ==================================================
 common = xmlrpc.client.ServerProxy(f"{URL}/xmlrpc/2/common")
-uid = common.authenticate(DB, OLD_ADMIN_LOGIN, OLD_ADMIN_PASSWORD, {})
+# uid = common.authenticate(DB, OLD_ADMIN_LOGIN, OLD_ADMIN_PASSWORD, {})
+uid = common.authenticate(DB, NEW_ADMIN_LOGIN, NEW_ADMIN_PASSWORD, {})
 
 if not uid:
     raise Exception("❌ Admin authentication failed")
@@ -38,7 +40,7 @@ print("✅ Authenticated as default admin (first and last time)")
 # 1️⃣ GET DEFAULT COMPANY (DO NOT CREATE A NEW ONE)
 # ==================================================
 company_ids = models.execute_kw(
-    DB, uid, OLD_ADMIN_PASSWORD,
+    DB, uid, NEW_ADMIN_PASSWORD,
     'res.company', 'search',
     [[]],
     {'order': 'id asc', 'limit': 1}
@@ -47,7 +49,7 @@ company_ids = models.execute_kw(
 COMPANY_ID = company_ids[0]
 
 models.execute_kw(
-    DB, uid, OLD_ADMIN_PASSWORD,
+    DB, uid, NEW_ADMIN_PASSWORD,
     'res.company', 'write',
     [[COMPANY_ID], {
         'name': COMPANY_NAME,
@@ -62,7 +64,7 @@ print("✅ Default company updated")
 # 2️⃣ CHANGE DEFAULT ADMIN LOGIN + PASSWORD
 # ==================================================
 models.execute_kw(
-    DB, uid, OLD_ADMIN_PASSWORD,
+    DB, uid, NEW_ADMIN_PASSWORD,
     'res.users', 'write',
     [[uid], {
         'login': NEW_ADMIN_LOGIN,
@@ -70,12 +72,15 @@ models.execute_kw(
     }]
 )
 
+
 print("✅ Default admin secured (login & password changed)")
 
 
 # ==================================================
 # 3️⃣ CREATE CLIENT USER (LIMITED ADMIN LATER)
 # ==================================================
+
+
 client_user_id = models.execute_kw(
     DB, uid, NEW_ADMIN_PASSWORD,
     'res.users', 'create',
@@ -85,7 +90,6 @@ client_user_id = models.execute_kw(
         'password': CLIENT_PASSWORD,
         'company_id': COMPANY_ID,
         'company_ids': [(6, 0, [COMPANY_ID])],
-        'groups_id': []  # no system rights
     }]
 )
 

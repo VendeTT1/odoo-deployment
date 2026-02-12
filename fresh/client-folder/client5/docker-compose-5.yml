@@ -4,12 +4,12 @@ services:
     container_name: client5_db
     environment:
       - POSTGRES_DB=client5_db
-      - POSTGRES_PASSWORD=odoo
       - POSTGRES_USER=odoo
-    networks:
-      - odoo-net-client5
+      - POSTGRES_PASSWORD=odoo
     volumes:
       - client5_db_data:/var/lib/postgresql/data
+    networks:
+      - odoo-net-client5  # Added a space after the hyphen
 
   client5-app:
     image: odoo:18
@@ -20,22 +20,19 @@ services:
       - HOST=client5-db
       - USER=odoo
       - PASSWORD=odoo
-    ports:
-      - "8071:8069"
-    networks:
-      - odoo-net-client5
     volumes:
       - client5_odoo_data:/var/lib/odoo
       - ./odoo.conf:/etc/odoo/odoo.conf
+    networks:
+      - odoo-net-client5
 
 networks:
   odoo-net-client5:
+    name: odoo-net-client5
     driver: bridge
 
 volumes:
   client5_db_data:
+    name: client5_db_data
   client5_odoo_data:
-
-secrets:
-  postgresql_password:
-    file: odoo_pg_pass
+    name: client5_odoo_data

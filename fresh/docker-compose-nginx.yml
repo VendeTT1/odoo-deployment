@@ -1,0 +1,25 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+ 
+    networks:
+      - odoo-net-client5  # Added the hyphen and space here
+      - odoo-net-client4
+      - odoo-net-client3
+      
+networks:
+  odoo-net-client3:
+    name: odoo-net-client3  # This is the "mapping" Docker is looking for
+    external: true  # This tells Docker to use the existing network created by the client5 docker-compose file
+  odoo-net-client4:
+    name: odoo-net-client4
+    external: true
+  odoo-net-client5:
+    name: odoo-net-client5  # This is the "mapping" Docker is looking for
+    external: true

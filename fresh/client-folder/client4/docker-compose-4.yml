@@ -1,0 +1,39 @@
+services:
+  client4-db:
+    image: postgres:15
+    container_name: client4_db
+    environment:
+      - POSTGRES_DB=client4_db
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - client4_db_data:/var/lib/postgresql/data
+    networks:
+      - odoo-net-client4  # Added a space after the hyphen
+
+  client4-app:
+    image: odoo:18
+    container_name: client4_app
+    depends_on:
+      - client4-db
+    environment:
+      - HOST=client4-db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - client4_odoo_data:/var/lib/odoo
+      - ./odoo.conf:/etc/odoo/odoo.conf
+    networks:
+      - odoo-net-client4
+
+networks:
+  odoo-net-client4:
+    name: odoo-net-client4
+    driver: bridge
+
+volumes:
+  client4_db_data:
+    name: client4_db_data
+  client4_odoo_data:
+    name: client4_odoo_data
+  
